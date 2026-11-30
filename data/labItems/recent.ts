@@ -52,16 +52,16 @@ export const recentLabs: LabItem[] = [
     media: [
       {
         type: "video",
-        src: "/lab/recent/abstract-wave-visual/wave_01_v006.mp4",
+        src: "/lab/recent/abstract-wave-visual/wave.mp4",
       },
       {
-        type: "video",
-        src: "/lab/recent/abstract-wave-visual/wave_01_v008.mp4",
+        type: "image",
+        src: "/lab/recent/abstract-wave-visual/beauty_v003.0046.jpg",
         layout: "half",
       },
       {
-        type: "video",
-        src: "/lab/recent/abstract-wave-visual/wave_02_v001.mp4",
+        type: "image",
+        src: "/lab/recent/abstract-wave-visual/beauty_v006.0019.jpg",
         layout: "half",
       },
     ],
