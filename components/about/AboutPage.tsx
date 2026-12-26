@@ -211,7 +211,7 @@ async function copyText(value: string) {
 
 function renderInlines(
   inlines: ResumeInline[],
-  options: { renderLinksAsText?: boolean } = {},
+  options: { renderLinksAsText?: boolean; companyLinks?: boolean } = {},
 ) {
   return inlines.map((inline, index) => {
     if (inline.type === "strong") {
@@ -225,6 +225,33 @@ function renderInlines(
     if (inline.type === "link") {
       if (options.renderLinksAsText) {
         return <span key={index}>{inline.text}</span>;
+      }
+
+      if (options.companyLinks) {
+        return (
+          <a
+            key={index}
+            href={inline.href}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Visit ${inline.text}`}
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-zinc-400 transition-colors duration-150 hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-white"
+          >
+            <svg
+              aria-hidden="true"
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+              <path d="M2 12h20" />
+            </svg>
+          </a>
+        );
       }
 
       return (
@@ -246,10 +273,12 @@ function renderInlines(
 
 function ResumeBlockView({
   block,
+  companyLinks,
   copyTarget,
   onCopyContact,
 }: {
   block: ResumeBlock;
+  companyLinks: boolean;
   copyTarget?: ContactCopyTarget | null;
   onCopyContact?: (target: ContactCopyTarget) => void;
 }) {
@@ -299,9 +328,22 @@ function ResumeBlockView({
     );
   }
 
+  const hasCompanyLink =
+    companyLinks && block.inlines.some((inline) => inline.type === "link");
+
   return (
-    <p className="mt-5 max-w-3xl text-[0.98rem] font-semibold leading-[1.48] text-zinc-500 md:text-[1.05rem]">
-      {renderInlines(block.inlines)}
+    <p
+      className={[
+        "mt-5 max-w-3xl text-[0.98rem] font-semibold leading-[1.48] text-zinc-500 md:text-[1.05rem]",
+        hasCompanyLink ? "flex items-center" : "",
+      ].join(" ")}
+    >
+      {renderInlines(
+        hasCompanyLink
+          ? block.inlines.filter((inline) => inline.text.trim())
+          : block.inlines,
+        { companyLinks: hasCompanyLink },
+      )}
     </p>
   );
 }
@@ -398,6 +440,7 @@ function AboutContent({
                       <ResumeBlockView
                         key={blockIndex}
                         block={block}
+                        companyLinks={section.id === "career"}
                         copyTarget={copyTarget}
                         onCopyContact={onCopyContact}
                       />

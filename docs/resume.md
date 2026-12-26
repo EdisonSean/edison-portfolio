@@ -27,19 +27,19 @@ China Shanghai / 中国上海
 
 ## CAREER / 工作履历
 
-**2023 - 2026 | Sparker Studio / 啪嚓**
+**2023 - 2026 | Sparker Studio / 啪嚓** [Sparker Studio / 啪嚓](https://www.sparker.studio/)
 
 #Senior FX Artist / 高级特效师
 
 -
 
-**2022 - 2023 | OUTPUT / 视初**
+**2022 - 2023 | OUTPUT / 视初** [OUTPUT / 视初](https://byoutput.com/)
 
 #3D Designer / 三维设计师
 
 -
 
-**2021 - 2022 | Dotwell DCP / 点维 DCP**
+**2021 - 2022 | Dotwell DCP / 点维 DCP** [Dotwell DCP / 点维 DCP](https://www.behance.net/dcpproduction)
 
 #FX Artist / 特效师
 
