@@ -27,6 +27,10 @@ China Shanghai / 中国上海
 
 ## CAREER / 工作履历
 
+**Jul 2026 - Present / 2026 年 7 月至今 | Freelancer / 自由职业**
+
+-
+
 [2023 - 2026 | Sparker Studio / 啪嚓](https://www.sparker.studio/)
 
 #Senior FX Artist / 高级特效师
