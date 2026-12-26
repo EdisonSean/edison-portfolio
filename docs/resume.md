@@ -27,7 +27,9 @@ China Shanghai / 中国上海
 
 ## CAREER / 工作履历
 
-**Jul 2026 - Present / 2026 年 7 月至今 | Freelancer / 自由职业**
+**Jul 2026 - Present**
+
+#Freelancer / 自由职业
 
 -
 
