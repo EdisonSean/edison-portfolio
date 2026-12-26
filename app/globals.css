@@ -28,6 +28,19 @@ html {
   background: #050505;
 }
 
+html[data-media-preview] {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html[data-media-preview="gutter"] {
+  scrollbar-gutter: stable;
+}
+
+html[data-media-preview] [data-custom-cursor] {
+  visibility: hidden;
+}
+
 body {
   min-height: 100%;
   margin: 0;

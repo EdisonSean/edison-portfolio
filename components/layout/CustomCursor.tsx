@@ -92,6 +92,7 @@ export default function CustomCursor() {
   return (
     <div
       ref={cursorRef}
+      data-custom-cursor
       aria-hidden="true"
       className="pointer-events-none fixed left-0 top-0 z-50 block opacity-0 transition-opacity duration-150 will-change-transform"
     >

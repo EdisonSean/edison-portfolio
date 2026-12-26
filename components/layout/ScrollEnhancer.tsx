@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 const wheelLineHeight = 16;
-const dragThreshold = 4;
+export const dragThreshold = 4;
 const dragScrollMultiplier = 1.1;
 const dragInertiaMinVelocity = 0.12;
 const dragInertiaMaxVelocity = 4;
@@ -331,7 +331,11 @@ export default function ScrollEnhancer() {
     };
 
     const handleWheel = (event: WheelEvent) => {
-      if (event.ctrlKey || reducedMotion) {
+      if (
+        event.ctrlKey ||
+        reducedMotion ||
+        document.documentElement.hasAttribute("data-media-preview")
+      ) {
         return;
       }
 
@@ -368,6 +372,8 @@ export default function ScrollEnhancer() {
 
     const handlePointerDown = (event: PointerEvent) => {
       if (
+        document.documentElement.hasAttribute("data-media-preview") ||
+        event.pointerType === "touch" ||
         !finePointer ||
         reducedMotion ||
         (event.button !== 0 && event.button !== 2)
@@ -452,6 +458,7 @@ export default function ScrollEnhancer() {
     };
 
     const resetPointerState = () => {
+      if (!isPointerDown) return;
       const shouldStartInertia = isDragging;
 
       document.documentElement.style.userSelect = previousHtmlUserSelect;
@@ -486,6 +493,7 @@ export default function ScrollEnhancer() {
     };
 
     const handleArchiveScrollStart = () => {
+      hideDragHint();
       stopAnimation();
       targetScrollY = window.scrollY;
     };

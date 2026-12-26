@@ -4,6 +4,11 @@ import type { CSSProperties } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { mediaDimensions, type MediaDimensions } from "@/data/mediaDimensions";
 import { getMediaSrc } from "@/lib/media";
+import MediaPreview, {
+  weChatVideoAttributes,
+  type PreviewMedia,
+} from "./MediaPreview";
+import { useMediaTap } from "./useMediaTap";
 import VariableProximity from "@/components/typography/VariableProximity";
 import ViewportYVariableText from "@/components/typography/ViewportYVariableText";
 
@@ -67,6 +72,8 @@ type ArchiveMediaFrameProps = {
   type: ArchiveMediaType;
   src: string;
   alt: string;
+  previewOpen: boolean;
+  onPreview: (media: PreviewMedia) => void;
   poster?: string | null;
   className?: string;
 };
@@ -74,7 +81,7 @@ type ArchiveMediaFrameProps = {
 type ViewportVideoProps = {
   src: string;
   poster?: string | null;
-  shouldLoad: boolean;
+  previewOpen: boolean;
   isWeChatBrowser: boolean;
   onDimensionsChange?: (dimensions: MediaDimensions) => void;
 };
@@ -138,7 +145,7 @@ function getBufferedProgress(videoElement: HTMLVideoElement) {
 function ViewportVideo({
   src,
   poster,
-  shouldLoad,
+  previewOpen,
   isWeChatBrowser,
   onDimensionsChange,
 }: ViewportVideoProps) {
@@ -148,25 +155,6 @@ function ViewportVideo({
   const [isReadyToPlay, setIsReadyToPlay] = useState(false);
   const [usesConstrainedLoading, setUsesConstrainedLoading] = useState(true);
   const preloadMode = usesConstrainedLoading ? "metadata" : "auto";
-
-  const togglePlayback = () => {
-    const videoElement = videoRef.current;
-    if (!videoElement) {
-      return;
-    }
-
-    if (videoElement.paused) {
-      const playPromise = videoElement.play();
-
-      if (playPromise) {
-        playPromise.catch(() => {
-          videoElement.pause();
-        });
-      }
-    } else {
-      videoElement.pause();
-    }
-  };
 
   useEffect(() => {
     setLoadProgress(0);
@@ -181,14 +169,9 @@ function ViewportVideo({
 
   useEffect(() => {
     const videoElement = videoRef.current;
-    if (!videoElement || !isWeChatBrowser) {
+    if (!videoElement || !isWeChatBrowser || previewOpen) {
       return;
     }
-
-    videoElement.setAttribute("webkit-playsinline", "true");
-    videoElement.setAttribute("x5-playsinline", "true");
-    videoElement.setAttribute("x5-video-player-type", "h5");
-    videoElement.setAttribute("x5-video-player-fullscreen", "false");
 
     const retryVisiblePlayback = () => {
       if (!isInPlaybackRangeRef.current) {
@@ -220,11 +203,11 @@ function ViewportVideo({
       );
       window.removeEventListener("touchstart", retryVisiblePlayback);
     };
-  }, [isWeChatBrowser, src]);
+  }, [isWeChatBrowser, previewOpen, src]);
 
   useEffect(() => {
     const videoElement = videoRef.current;
-    if (!videoElement || !shouldLoad) {
+    if (!videoElement) {
       return;
     }
 
@@ -262,11 +245,11 @@ function ViewportVideo({
         videoElement.removeEventListener(eventName, updateLoadProgress);
       });
     };
-  }, [onDimensionsChange, shouldLoad, src]);
+  }, [onDimensionsChange, src]);
 
   useEffect(() => {
     const videoElement = videoRef.current;
-    if (!videoElement) {
+    if (!videoElement || previewOpen) {
       return;
     }
 
@@ -276,7 +259,7 @@ function ViewportVideo({
           entry.isIntersecting && entry.intersectionRatio >= 0.35;
         isInPlaybackRangeRef.current = isInPlaybackRange;
 
-        if (shouldLoad && isInPlaybackRange) {
+        if (isInPlaybackRange) {
           const playPromise = videoElement.play();
 
           if (playPromise) {
@@ -302,31 +285,24 @@ function ViewportVideo({
       observer.disconnect();
       videoElement.pause();
     };
-  }, [shouldLoad]);
+  }, [previewOpen]);
 
   return (
     <>
       <video
         ref={videoRef}
+        {...(isWeChatBrowser ? weChatVideoAttributes : {})}
         className={[
-          "absolute inset-0 h-full w-full cursor-none object-contain transition-[filter] duration-300",
+          "pointer-events-none absolute inset-0 h-full w-full object-contain transition-[filter] duration-300",
           isReadyToPlay ? "brightness-100" : "brightness-50",
         ].join(" ")}
-        src={shouldLoad ? src : undefined}
-        poster={shouldLoad ? (poster ?? undefined) : undefined}
+        src={src}
+        poster={poster ?? undefined}
         muted
         loop
         playsInline
         preload={preloadMode}
-        aria-label="Double click to toggle video playback"
-        tabIndex={0}
-        onDoubleClick={togglePlayback}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            togglePlayback();
-          }
-        }}
+        aria-hidden="true"
       />
       <div
         aria-hidden="true"
@@ -345,7 +321,7 @@ function ViewportVideo({
 }
 
 function useLazyMediaLoad(src: string) {
-  const mediaRootRef = useRef<HTMLDivElement | null>(null);
+  const mediaRootRef = useRef<HTMLButtonElement | null>(null);
   const [loadedSource, setLoadedSource] = useState<string | null>(() =>
     loadedArchiveMediaSources.has(src) ? src : null,
   );
@@ -389,20 +365,22 @@ function ArchiveMediaFrame({
   type,
   src,
   alt,
+  previewOpen,
+  onPreview,
   poster,
   className = "",
 }: ArchiveMediaFrameProps) {
-  const frameClassName = ["relative w-full overflow-hidden bg-[#111]", className]
+  const frameClassName = [
+    "relative block w-full touch-manipulation overflow-hidden bg-[#111]",
+    className,
+  ]
     .filter(Boolean)
     .join(" ");
   const { mediaRootRef, shouldLoad } = useLazyMediaLoad(src);
   const [frameDimensions, setFrameDimensions] = useState<MediaDimensions>(
     () => getStaticMediaDimensions(src) ?? fallbackMediaDimensions,
   );
-  const [videoEnvironment, setVideoEnvironment] = useState<{
-    src: string;
-    isWeChatBrowser: boolean;
-  } | null>(null);
+  const [isWeChatBrowser, setIsWeChatBrowser] = useState<boolean | null>(null);
   const frameStyle = getMediaFrameStyle(frameDimensions);
   const resolvedPoster = poster ? getMediaSrc(poster) : poster;
 
@@ -429,36 +407,46 @@ function ArchiveMediaFrame({
   }, [src]);
 
   useEffect(() => {
-    const isWeChatBrowser = /MicroMessenger/i.test(navigator.userAgent);
+    if (type === "video") {
+      setIsWeChatBrowser(/MicroMessenger/i.test(navigator.userAgent));
+    }
+  }, [type]);
 
-    setVideoEnvironment({
-      src: getMediaSrc(isWeChatBrowser ? getWeChatVideoSource(src) : src),
-      isWeChatBrowser,
-    });
-  }, [src]);
-
-  if (type === "video") {
-    return (
-      <div ref={mediaRootRef} className={frameClassName} style={frameStyle}>
-        {shouldLoad && videoEnvironment ? (
-          <ViewportVideo
-            src={videoEnvironment.src}
-            poster={resolvedPoster}
-            shouldLoad={shouldLoad}
-            isWeChatBrowser={videoEnvironment.isWeChatBrowser}
-            onDimensionsChange={updateFrameDimensions}
-          />
-        ) : null}
-      </div>
-    );
-  }
+  const mediaSrc = getMediaSrc(
+    type === "video" && isWeChatBrowser ? getWeChatVideoSource(src) : src,
+  );
 
   return (
-    <div ref={mediaRootRef} className={frameClassName} style={frameStyle}>
-      {shouldLoad ? (
+    <button
+      ref={mediaRootRef}
+      type="button"
+      aria-label={`Open ${alt}`}
+      aria-haspopup="dialog"
+      className={frameClassName}
+      style={frameStyle}
+      onClick={() =>
+        onPreview({
+          alt,
+          dimensions: frameDimensions,
+          src: mediaSrc,
+          video: type === "video"
+            ? { isWeChatBrowser: !!isWeChatBrowser, poster: resolvedPoster }
+            : undefined,
+        })
+      }
+    >
+      {shouldLoad && type === "video" && isWeChatBrowser !== null ? (
+        <ViewportVideo
+          src={mediaSrc}
+          poster={resolvedPoster}
+          previewOpen={previewOpen}
+          isWeChatBrowser={isWeChatBrowser}
+          onDimensionsChange={updateFrameDimensions}
+        />
+      ) : shouldLoad && type !== "video" ? (
         <img
-          className="absolute inset-0 block h-full w-full select-none object-contain"
-          src={getMediaSrc(src)}
+          className="pointer-events-none absolute inset-0 block h-full w-full select-none object-contain"
+          src={mediaSrc}
           alt={alt}
           draggable={false}
           loading="lazy"
@@ -471,7 +459,7 @@ function ArchiveMediaFrame({
           onDragStart={(event) => event.preventDefault()}
         />
       ) : null}
-    </div>
+    </button>
   );
 }
 
@@ -484,6 +472,9 @@ export default function ArchiveContent({
   showItemDetails = true,
 }: ArchiveContentProps) {
   const containerRef = useRef<HTMLElement | null>(null);
+  const [preview, setPreview] = useState<PreviewMedia | null>(null);
+  const closePreview = useCallback(() => setPreview(null), []);
+  useMediaTap(containerRef);
 
   useEffect(() => {
     if (!onActiveItemChange || items.length === 0) {
@@ -639,6 +630,8 @@ export default function ArchiveContent({
                       }
                     >
                       <ArchiveMediaFrame
+                        onPreview={setPreview}
+                        previewOpen={preview !== null}
                         type={mediaItem.type}
                         src={mediaItem.src}
                         poster={mediaItem.poster}
@@ -661,6 +654,7 @@ export default function ArchiveContent({
           {emptyMessage}
         </p>
       )}
+      {preview && <MediaPreview media={preview} onClose={closePreview} />}
     </section>
   );
 }

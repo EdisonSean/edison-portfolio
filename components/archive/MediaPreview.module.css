@@ -1,0 +1,69 @@
+.preview {
+  --viewport: 100vh;
+  --vertical-gap: max(64px, calc(env(safe-area-inset-top) + 56px));
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  width: 100%;
+  height: var(--viewport);
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0 clamp(12px, 3vw, 56px);
+  overflow: hidden;
+  border: none;
+  background: rgb(5 5 5 / 92%);
+  color: white;
+  cursor: default;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@supports (height: 100dvh) {
+  .preview {
+    --viewport: 100dvh;
+  }
+}
+
+.preview[open] {
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.preview::backdrop {
+  background: transparent;
+}
+
+.media {
+  position: relative;
+  width: min(100%, (var(--viewport) - 2 * var(--vertical-gap)) * var(--ratio));
+  aspect-ratio: var(--ratio);
+  object-fit: contain;
+}
+
+.preview button {
+  cursor: pointer;
+}
+
+.close {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 8%);
+}
+
+.close:hover {
+  background: rgb(255 255 255 / 18%);
+}
+
+.close svg {
+  pointer-events: none;
+}
