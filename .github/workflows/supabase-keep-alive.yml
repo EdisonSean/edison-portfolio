@@ -1,0 +1,35 @@
+name: Supabase Health Check
+
+on:
+  schedule:
+    - cron: '17 4,10,16,22 * * *' # 00:17, 06:17, 12:17, and 18:17 in Asia/Shanghai
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Query Supabase health function
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [[ -z "$SUPABASE_URL" || "$SUPABASE_PUBLISHABLE_KEY" != sb_publishable_* ]]; then
+            echo 'Configure SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in Actions Secrets.' >&2
+            exit 1
+          fi
+
+          result=$(curl --fail --silent --show-error --max-time 15 --retry 2 \
+            --header "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
+            "${SUPABASE_URL%/}/rest/v1/rpc/tracking_health_check")
+
+          if [[ "$result" != '1' ]]; then
+            echo 'Supabase health check returned an unexpected result.' >&2
+            exit 1
+          fi
+
+          echo 'Supabase health check passed.'
