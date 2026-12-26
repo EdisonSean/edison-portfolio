@@ -211,7 +211,7 @@ async function copyText(value: string) {
 
 function renderInlines(
   inlines: ResumeInline[],
-  options: { renderLinksAsText?: boolean; companyLinks?: boolean } = {},
+  options: { renderLinksAsText?: boolean } = {},
 ) {
   return inlines.map((inline, index) => {
     if (inline.type === "strong") {
@@ -225,33 +225,6 @@ function renderInlines(
     if (inline.type === "link") {
       if (options.renderLinksAsText) {
         return <span key={index}>{inline.text}</span>;
-      }
-
-      if (options.companyLinks) {
-        return (
-          <a
-            key={index}
-            href={inline.href}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`Visit ${inline.text}`}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-zinc-400 transition-colors duration-150 hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-white"
-          >
-            <svg
-              aria-hidden="true"
-              width="19"
-              height="19"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <ellipse cx="12" cy="12" rx="4.5" ry="10" />
-              <path d="M2 12h20" />
-            </svg>
-          </a>
-        );
       }
 
       return (
@@ -282,6 +255,8 @@ function ResumeBlockView({
   copyTarget?: ContactCopyTarget | null;
   onCopyContact?: (target: ContactCopyTarget) => void;
 }) {
+  const [isCompanyLinkPressed, setIsCompanyLinkPressed] = useState(false);
+
   if (block.type === "heading") {
     const headingClass =
       block.level <= 3
@@ -328,21 +303,50 @@ function ResumeBlockView({
     );
   }
 
-  const hasCompanyLink =
-    companyLinks && block.inlines.some((inline) => inline.type === "link");
+  const [inline] = block.inlines;
+  const companyLink =
+    companyLinks && block.inlines.length === 1 && inline?.type === "link"
+      ? inline
+      : null;
 
   return (
-    <p
-      className={[
-        "mt-5 max-w-3xl text-[0.98rem] font-semibold leading-[1.48] text-zinc-500 md:text-[1.05rem]",
-        hasCompanyLink ? "flex items-center" : "",
-      ].join(" ")}
-    >
-      {renderInlines(
-        hasCompanyLink
-          ? block.inlines.filter((inline) => inline.text.trim())
-          : block.inlines,
-        { companyLinks: hasCompanyLink },
+    <p className="mt-5 max-w-3xl text-[0.98rem] font-semibold leading-[1.48] text-zinc-500 md:text-[1.05rem]">
+      {companyLink ? (
+        <a
+          href={companyLink.href}
+          target="_blank"
+          rel="noreferrer"
+          onTouchStart={() => setIsCompanyLinkPressed(true)}
+          onTouchEnd={() => setIsCompanyLinkPressed(false)}
+          onTouchCancel={() => setIsCompanyLinkPressed(false)}
+          className="group inline-flex min-h-11 max-w-full touch-manipulation py-2.5 pr-3 font-bold focus-visible:outline-2 focus-visible:outline-white"
+        >
+          <span
+            className={`flex items-start gap-3 group-hover:text-white group-focus-visible:text-white group-active:text-white ${
+              isCompanyLinkPressed ? "text-white" : "text-zinc-300 transition-colors duration-150 group-active:duration-0"
+            }`}
+          >
+            <span className="min-w-0">{companyLink.text}</span>
+            <svg
+              aria-hidden="true"
+              className={`mt-[0.14em] shrink-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-active:opacity-100 ${
+                isCompanyLinkPressed ? "" : "opacity-65 transition-opacity duration-150 group-active:duration-0"
+              }`}
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+              <path d="M2 12h20" />
+            </svg>
+          </span>
+        </a>
+      ) : (
+        renderInlines(block.inlines)
       )}
     </p>
   );
