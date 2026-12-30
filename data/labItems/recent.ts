@@ -57,6 +57,31 @@ export const recentLabs: LabItem[] = [
       "A study of organic forms emerging from the mathematical motion of a single circle.",
   },
   {
+    slug: "abstract-wave-visual",
+    title: "Abstract Wave Visual",
+    year: 2025,
+    categories: ["recent"],
+    media: [
+      {
+        type: "video",
+        src: "/lab/recent/abstract-wave-visual/wave.mp4",
+      },
+      {
+        type: "image",
+        src: "/lab/recent/abstract-wave-visual/beauty_v003.0046.jpg",
+        layout: "half",
+      },
+      {
+        type: "image",
+        src: "/lab/recent/abstract-wave-visual/beauty_v006.0019.jpg",
+        layout: "half",
+      },
+    ],
+    role: ["Visual exploration"],
+    description:
+      "An abstract visual experiment exploring wave-like motion, soft surface distortion, and rhythmic light patterns.",
+  },
+  {
     slug: "output-opencall-poster",
     title: "OUTPUT OPENCALL Poster",
     year: 2022,
@@ -98,31 +123,6 @@ export const recentLabs: LabItem[] = [
     role: ["Visual exploration"],
     description:
       "An abstract wallpaper visual exploring soft gradients, symmetrical light structures, and color-field compositions.",
-  },
-  {
-    slug: "abstract-wave-visual",
-    title: "Abstract Wave Visual",
-    year: 2025,
-    categories: ["recent"],
-    media: [
-      {
-        type: "video",
-        src: "/lab/recent/abstract-wave-visual/wave.mp4",
-      },
-      {
-        type: "image",
-        src: "/lab/recent/abstract-wave-visual/beauty_v003.0046.jpg",
-        layout: "half",
-      },
-      {
-        type: "image",
-        src: "/lab/recent/abstract-wave-visual/beauty_v006.0019.jpg",
-        layout: "half",
-      },
-    ],
-    role: ["Visual exploration"],
-    description:
-      "An abstract visual experiment exploring wave-like motion, soft surface distortion, and rhythmic light patterns.",
   },
   {
     slug: "metal-liquid-flow-study",
