@@ -22,19 +22,10 @@ export default function WorkCategoryView({
   return (
     <ArchiveContent
       title={title}
-      meta="Commercial works categorized by FX discipline"
+      meta={category.meta}
       description={category.description}
       keywords={category.keywords}
-      items={filteredWorks.map((work) => ({
-        slug: work.slug,
-        title: work.title,
-        projectName: work.projectName,
-        client: work.client,
-        year: work.year,
-        role: work.role,
-        media: work.media,
-        description: work.description,
-      }))}
+      items={filteredWorks}
       emptyMessage="No commercial works in this category yet."
       activeItemSlug={activeItemSlug}
       onActiveItemChange={onActiveItemChange}

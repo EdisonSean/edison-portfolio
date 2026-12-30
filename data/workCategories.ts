@@ -23,9 +23,9 @@ export const workCategories: WorkCategoryInfo[] = [
     slug: "featured",
     index: "01",
     label: "Featured",
-    meta: "Selected commercial",
-    description: "A short index of selected commercial FX and motion pieces.",
-    keywords: ["selected", "commercial", "fx"],
+    meta: "Selected projects",
+    description: "Selected commercial projects and Lab experiments.",
+    keywords: ["selected", "commercial", "lab", "fx"],
   },
   {
     slug: "cloth",

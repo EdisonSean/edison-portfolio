@@ -1,5 +1,6 @@
 import { clothWorks } from "@/data/workItems/cloth";
-import { featuredWorks } from "@/data/workItems/featured";
+import { featuredLabs } from "@/data/workItems/featured";
+import type { ArchiveProjectEntry } from "@/components/archive/ArchiveContent";
 import { fluidWorks } from "@/data/workItems/fluid";
 import { particlesWorks } from "@/data/workItems/particles";
 import { proceduralWorks } from "@/data/workItems/procedural";
@@ -10,7 +11,6 @@ import type { WorkCategory } from "@/data/workCategories";
 export type { WorkItem } from "@/data/workItems/types";
 
 const workGroups: WorkItem[][] = [
-  featuredWorks,
   clothWorks,
   particlesWorks,
   fluidWorks,
@@ -33,20 +33,23 @@ function compareFeaturedWorks(a: WorkItem, b: WorkItem) {
   return 0;
 }
 
-export function getWorksByCategory(category: WorkCategory) {
+export function getWorksByCategory(
+  category: WorkCategory,
+): ArchiveProjectEntry[] {
   if (category === "all") {
     return works;
   }
 
-  const filteredWorks = works.filter((work) =>
-    category === "featured"
-      ? work.featured
-      : category === "pyro"
-        ? work.categories.includes("pyro") || work.categories.includes("rbd")
-        : work.categories.includes(category),
-  );
+  if (category === "featured") {
+    const featuredWorks = works
+      .filter((work) => work.featured)
+      .sort(compareFeaturedWorks);
+    return [...featuredLabs, ...featuredWorks];
+  }
 
-  return category === "featured"
-    ? [...filteredWorks].sort(compareFeaturedWorks)
-    : filteredWorks;
+  return works.filter((work) =>
+    category === "pyro"
+      ? work.categories.includes("pyro") || work.categories.includes("rbd")
+      : work.categories.includes(category),
+  );
 }

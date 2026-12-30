@@ -113,7 +113,7 @@ MP4 视频：
 
 ## Work 项目
 
-Work 只放商业项目。
+Work 的商业分类和 All 只放商业项目。Featured 也可以展示 Lab 作品。
 
 Work 项目按右侧 Work Index 分类拆到不同文件里：
 
@@ -131,9 +131,9 @@ data/
 `data/workItems/cloth.ts`。如果它也应该出现在其他分类，
 就在 `categories` 里加上对应分类。
 
-Featured 只由 `featured: true` 控制。不要在 `categories` 里写 `"featured"`。
+商业项目通过 `featured: true` 加入 Featured。不要在 `categories` 里写 `"featured"`。
 Featured 的自定义排序用 `featuredOrder` 控制，数字越小越靠前；不写 `featuredOrder` 的项目会排在已编号项目后面。
-`featured.ts` 是占位文件，一般不要把项目复制进去。
+在 `data/workItems/featured.ts` 的 `featuredLabSlugs` 中按顺序填写 Lab 作品的 slug。它们会排在商业项目之前，首页底图轮播会选取每件作品的第一段视频。
 
 ```ts
 {

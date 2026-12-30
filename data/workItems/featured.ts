@@ -1,5 +1,7 @@
-import type { WorkItem } from "@/data/workItems/types";
+import { labs } from "@/data/labs";
 
-// Featured is controlled by each work item's featured boolean. Keep this
-// module empty so featured projects are not duplicated.
-export const featuredWorks: WorkItem[] = [];
+const featuredLabSlugs = ["abstract-wave-visual", "organic-formula"];
+
+export const featuredLabs = featuredLabSlugs.flatMap((slug) =>
+  labs.filter((lab) => lab.slug === slug),
+);
