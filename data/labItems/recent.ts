@@ -2,6 +2,61 @@ import type { LabItem } from "@/data/labItems/types";
 
 export const recentLabs: LabItem[] = [
   {
+    slug: "organic-formula",
+    title: "Organic Formula",
+    year: 2026,
+    categories: ["recent"],
+    media: [
+      {
+        type: "video",
+        src: "/lab/recent/organic-formula/OrganicFormula_Setup6_Master_6.mp4",
+      },
+      {
+        type: "video",
+        src: "/lab/recent/organic-formula/OrganicFormula_Setup8_1_Master_2.mp4",
+        layout: "half",
+      },
+      {
+        type: "video",
+        src: "/lab/recent/organic-formula/OrganicFormula_Setup8_2_Master_2.mp4",
+        layout: "half",
+      },
+      {
+        type: "video",
+        src: "/lab/recent/organic-formula/Ink_1.mp4",
+        layout: "half",
+      },
+      {
+        type: "video",
+        src: "/lab/recent/organic-formula/Ink_2.mp4",
+        layout: "half",
+      },
+      {
+        type: "image",
+        src: "/lab/recent/organic-formula/OrganicFormula_Setup8_1_Frame_0361_NoText.png",
+        layout: "half",
+      },
+      {
+        type: "image",
+        src: "/lab/recent/organic-formula/OrganicFormula_Setup8_2_Frame_0136_NoText.png",
+        layout: "half",
+      },
+      {
+        type: "image",
+        src: "/lab/recent/organic-formula/OrganicFormula_Setup8_2_Frame_0284_NoText.png",
+        layout: "half",
+      },
+      {
+        type: "image",
+        src: "/lab/recent/organic-formula/OrganicFormula_TD_378_Master_2.png",
+        layout: "half",
+      },
+    ],
+    role: ["Visual exploration"],
+    description:
+      "A study of organic forms emerging from the mathematical motion of a single circle.",
+  },
+  {
     slug: "output-opencall-poster",
     title: "OUTPUT OPENCALL Poster",
     year: 2022,
