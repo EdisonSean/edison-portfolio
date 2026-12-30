@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
         destination:
           "/api/track-click?campaign=tendril_20261010&recipient=Tendril&token=td01&target=portfolio&url=https%3A%2F%2Fedisonfx.art%2F",
       },
+      {
+        source: "/p/a2f098",
+        destination:
+          "/api/track-click?campaign=gnmotion_20261230&recipient=GNMotion&token=509524&target=portfolio&url=https%3A%2F%2Fedisonfx.art%2F",
+      },
     ];
   },
   async headers() {
