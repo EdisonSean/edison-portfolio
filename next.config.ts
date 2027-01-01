@@ -30,6 +30,16 @@ const nextConfig: NextConfig = {
         destination:
           "/api/track-click?campaign=sunwheel_20270102&recipient=Sunwheel&token=sw01&target=portfolio&url=https%3A%2F%2Fedisonfx.art%2F",
       },
+      {
+        source: "/a/n",
+        destination:
+          "/api/track-click?campaign=natura_20270102&recipient=Natura&token=na01&target=about&url=https%3A%2F%2Fedisonfx.art%2Fabout",
+      },
+      {
+        source: "/a/s",
+        destination:
+          "/api/track-click?campaign=sunwheel_20270102&recipient=Sunwheel&token=sw01&target=about&url=https%3A%2F%2Fedisonfx.art%2Fabout",
+      },
     ];
   },
   async headers() {
